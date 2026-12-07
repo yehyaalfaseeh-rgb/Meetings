@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>مسجّل الاجتماعات</title>
+<title>Meetings</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="الاجتماعات">
+<meta name="apple-mobile-web-app-title" content="Meetings">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#0f6b5c">
 <style>
@@ -24,7 +24,7 @@ h1{font-size:22px;margin:4px 0 2px}
 .card h2{font-size:17px;margin:0 0 10px}
 label{font-size:14px;color:var(--muted)}
 input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
-textarea{min-height:200px;resize:vertical;line-height:1.7}
+textarea{min-height:200px;resize:vertical;line-height:1.7;unicode-bidi:plaintext}
 button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 16px;background:var(--accent-soft);color:var(--ink);cursor:pointer}
 button.primary{background:var(--accent);color:var(--accent-ink)}
 button:disabled{opacity:.45}
@@ -44,57 +44,72 @@ button:disabled{opacity:.45}
 .hist-item small{color:var(--muted);white-space:nowrap}
 .hidden{display:none!important}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lang-btn{padding:8px 12px;font-size:14px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px}
+.ph{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:1;background:var(--bg)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph span{position:absolute;inset:auto 0 0 0;font-size:11px;background:rgba(0,0,0,.55);color:#fff;padding:2px 6px}
+.ph button{position:absolute;top:4px;inset-inline-end:4px;padding:2px 7px;font-size:12px;background:rgba(0,0,0,.55);color:#fff;border-radius:8px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="row" style="justify-content:space-between">
-    <div><h1>مسجّل الاجتماعات</h1><p class="sub">سجّل، واطلع النص كامل، ولخّصه في Claude</p></div>
-    <button id="newBtn">+ جديد</button>
+    <div><h1 data-t="appTitle"></h1><p class="sub" data-t="appSub"></p></div>
+    <div class="row">
+      <button class="lang-btn" id="uiLang"></button>
+      <button id="newBtn" data-t="new"></button>
+    </div>
   </div>
 
-  <div class="note hidden" id="installHint">
-    <b>ثبّته كتطبيق:</b> اضغط زر المشاركة <span aria-hidden="true">⎙</span> في Safari ← «إضافة إلى الشاشة الرئيسية».
-  </div>
+  <div class="note hidden" id="installHint" data-t-html="installHint"></div>
 
   <section class="card">
-    <label for="title">عنوان الاجتماع</label>
-    <input id="title" placeholder="مثال: اجتماع موقع KAM الأسبوعي">
+    <label for="title" data-t="titleLbl"></label>
+    <input id="title" data-t-ph="titlePh">
     <div style="margin-top:10px">
-      <label for="lang">لغة التعرّف الأساسية</label>
+      <label for="lang" data-t="srLbl"></label>
       <select id="lang">
-        <option value="ar-SA">عربي سعودي (مع كلمات إنجليزي)</option>
-        <option value="en-US">English</option>
+        <option value="ar-SA" data-t="srAr"></option>
+        <option value="en-US" data-t="srEn"></option>
       </select>
     </div>
   </section>
 
   <section class="card">
-    <button class="rec" id="recBtn"><span class="dot"></span><span id="recLbl">ابدأ التسجيل</span></button>
+    <button class="rec" id="recBtn"><span class="dot"></span><span id="recLbl"></span></button>
     <div class="row" style="margin-top:10px;justify-content:space-between">
-      <button id="starBtn" disabled>⭐ نقطة مهمة</button>
+      <div class="row"><button id="starBtn" disabled data-t="star"></button><button id="photoBtn" data-t="photo"></button></div>
+      <input type="file" id="photoIn" accept="image/*" capture="environment" class="hidden">
       <span class="timer" id="timer"></span>
     </div>
     <div class="status" id="status"></div>
     <div class="note hidden" id="fallback"></div>
-    <div class="note"><b>للوضوح:</b> حط الجوال على نص الطاولة، وخلّ التطبيق مفتوح والشاشة شغالة.</div>
+    <div class="note" data-t-html="tip"></div>
   </section>
 
   <section class="card">
-    <h2>نص الاجتماع</h2>
-    <textarea id="text" placeholder="يتعبّى تلقائياً أثناء التسجيل… وتقدر تعدّل عليه."></textarea>
+    <h2 data-t="transcript"></h2>
+    <textarea id="text" data-t-ph="textPh" dir="auto"></textarea>
     <div class="status" id="live"></div>
     <div class="grid" style="margin-top:10px">
-      <button class="primary" id="sumBtn" style="grid-column:1/-1">✨ لخّص في Claude واطلع المهام</button>
-      <button id="shareBtn">مشاركة النص</button>
-      <button id="copyBtn">نسخ النص</button>
+      <button class="primary" id="sumBtn" style="grid-column:1/-1" data-t="summarize"></button>
+      <button id="shareBtn" data-t="share"></button>
+      <button id="copyBtn" data-t="copy"></button>
     </div>
     <div class="status" id="msg"></div>
   </section>
 
+  <section class="card hidden" id="photoCard">
+    <h2 data-t="photos"></h2>
+    <div class="photos" id="photos"></div>
+    <div class="row" style="margin-top:10px"><button id="savePhotos" data-t="savePhotos"></button></div>
+    <p class="sub" style="margin-top:8px" data-t="photosHint"></p>
+  </section>
+
   <section class="card">
-    <h2>اجتماعاتي المحفوظة</h2>
-    <div id="hist"><p class="sub">ما فيه اجتماعات محفوظة بعد.</p></div>
+    <h2 data-t="saved"></h2>
+    <div id="hist"></div>
   </section>
 </div>
 
@@ -102,22 +117,97 @@ button:disabled{opacity:.45}
 (() => {
 const SUMMARY_URL = "https://claude.ai/artifact/VwPqTiGuJhefvRtNpZcYeB";
 const $ = id => document.getElementById(id);
+
+// ---------- language ----------
+const STR = {
+  en: {
+    appTitle: "Meetings", appSub: "Record, get the full transcript, summarize in Claude", new: "+ New", switchTo: "عربي",
+    installHint: "<b>Install as an app:</b> tap Share in Safari → “Add to Home Screen”.",
+    titleLbl: "Meeting title", titlePh: "e.g. KAM weekly site meeting",
+    srLbl: "Speech recognition language", srAr: "Saudi Arabic (with English words)", srEn: "English",
+    start: "Start recording", stop: "Stop recording", star: "⭐ Mark important", importantTag: "Important",
+    tip: "<b>For clear audio:</b> put the phone in the middle of the table and keep the app open with the screen on.",
+    transcript: "Meeting transcript", textPh: "Fills in automatically while recording… you can edit it.",
+    summarize: "✨ Summarize in Claude & get tasks", share: "Share text", copy: "Copy text",
+    saved: "Saved meetings", none: "No saved meetings yet.", del: "Delete this meeting?",
+    listening: "Listening…", done: "Recording stopped and saved. Review the text, then tap “Summarize in Claude”.",
+    copied: "Copied ✓", copyFail: "Couldn't copy — select the text and copy it manually.",
+    recordFirst: "Record the meeting first.", full: "Storage is full — delete some old meetings.",
+    handoff: "Text copied ✓ — paste it into “Meeting transcript” in the summary tool and tap Summarize.",
+    handoffFail: "Copy the text manually, then paste it into the summary tool.",
+    noSR: "Automatic recording isn't supported here.", denied: "Microphone or speech recognition was blocked.",
+    allowMic: "Allow Microphone and Speech Recognition in Settings → Safari.", cantStart: "Couldn't start recording.",
+    fallback: " Alternative: tap inside “Meeting transcript”, then the 🎤 key on the keyboard (Dictation). If it stops after a long silence, tap it again.",
+    fallbackPwa: " If recording doesn't work from the home-screen icon, open the same link directly in Safari.",
+    titlePrefix: "Meeting title: ", shareTitle: "Meeting transcript", locale: "en-GB",
+    photo: "📷 Photo", photos: "Meeting photos", photoTag: "Photo", savePhotos: "Save / share photos",
+    photosHint: "Tap “Save / share photos” → “Save Images” to put them in your Photos, then add them in the summary tool with “Add photos”.",
+    delPhoto: "Delete this photo?", noShare: "Sharing photos isn't supported here.", photoFail: "Couldn't add the photo."
+  },
+  ar: {
+    appTitle: "مسجّل الاجتماعات", appSub: "سجّل، واطلع النص كامل، ولخّصه في Claude", new: "+ جديد", switchTo: "English",
+    installHint: "<b>ثبّته كتطبيق:</b> اضغط زر المشاركة في Safari ← «إضافة إلى الشاشة الرئيسية».",
+    titleLbl: "عنوان الاجتماع", titlePh: "مثال: اجتماع موقع KAM الأسبوعي",
+    srLbl: "لغة التعرّف على الكلام", srAr: "عربي سعودي (مع كلمات إنجليزي)", srEn: "English",
+    start: "ابدأ التسجيل", stop: "إيقاف التسجيل", star: "⭐ نقطة مهمة", importantTag: "نقطة مهمة",
+    tip: "<b>للوضوح:</b> حط الجوال على نص الطاولة، وخلّ التطبيق مفتوح والشاشة شغالة.",
+    transcript: "نص الاجتماع", textPh: "يتعبّى تلقائياً أثناء التسجيل… وتقدر تعدّل عليه.",
+    summarize: "✨ لخّص في Claude واطلع المهام", share: "مشاركة النص", copy: "نسخ النص",
+    saved: "اجتماعاتي المحفوظة", none: "ما فيه اجتماعات محفوظة بعد.", del: "حذف هذا الاجتماع؟",
+    listening: "جاري الاستماع…", done: "انتهى التسجيل وانحفظ. راجع النص ثم اضغط «لخّص في Claude».",
+    copied: "تم النسخ ✓", copyFail: "ما قدرت أنسخ، حدّد النص وانسخه يدوي.",
+    recordFirst: "سجّل الاجتماع أول.", full: "الذاكرة ممتلئة، احذف اجتماعات قديمة.",
+    handoff: "انتسخ النص ✓ — الصقه في خانة «نص الاجتماع» في أداة التلخيص، واضغط «لخّص».",
+    handoffFail: "انسخ النص يدوي ثم الصقه في أداة التلخيص.",
+    noSR: "التسجيل التلقائي غير مدعوم هنا.", denied: "المايك أو خدمة التعرّف على الكلام مرفوضة.",
+    allowMic: "اسمح بالمايك والتعرّف على الكلام من الإعدادات ← Safari.", cantStart: "ما قدر يبدأ التسجيل.",
+    fallback: " البديل: اضغط داخل خانة «نص الاجتماع»، ثم زر المايك 🎤 في الكيبورد (الإملاء). لو وقف بعد سكوت طويل اضغطه مرة ثانية.",
+    fallbackPwa: " وإذا ما اشتغل التسجيل من الأيقونة، افتح نفس الرابط من Safari مباشرة.",
+    titlePrefix: "عنوان الاجتماع: ", shareTitle: "نص اجتماع", locale: "ar-SA-u-nu-latn",
+    photo: "📷 صورة", photos: "صور الاجتماع", photoTag: "صورة", savePhotos: "حفظ / مشاركة الصور",
+    photosHint: "اضغط «حفظ / مشاركة الصور» ← «حفظ الصور» عشان تنحفظ في الألبوم، وبعدين أضفها في أداة التلخيص من «أضف صور».",
+    delPhoto: "حذف هذه الصورة؟", noShare: "مشاركة الصور غير مدعومة هنا.", photoFail: "ما قدرت أضيف الصورة."
+  }
+};
+let ui = "en";
+try { ui = localStorage.getItem("mr_ui") || "en"; } catch {}
+const t = k => STR[ui][k];
+
+function applyLang() {
+  document.documentElement.lang = ui;
+  document.documentElement.dir = ui === "ar" ? "rtl" : "ltr";
+  document.title = t("appTitle");
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
+  document.querySelectorAll("[data-t-html]").forEach(el => el.innerHTML = t(el.dataset.tHtml));
+  document.querySelectorAll("[data-t-ph]").forEach(el => el.placeholder = t(el.dataset.tPh));
+  $("uiLang").textContent = t("switchTo");
+  $("recLbl").textContent = recording ? t("stop") : t("start");
+  if (fallbackKey) showFallback(fallbackKey);
+  renderHist(); renderPhotos();
+}
+$("uiLang").onclick = () => {
+  ui = ui === "en" ? "ar" : "en";
+  try { localStorage.setItem("mr_ui", ui); } catch {}
+  $("status").textContent = ""; $("msg").textContent = "";
+  applyLang();
+};
+
+// ---------- storage ----------
 const KEY = "mr_meetings";
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } };
-const store = a => { try { localStorage.setItem(KEY, JSON.stringify(a.slice(0, 100))); } catch (e) { $("msg").textContent = "الذاكرة ممتلئة، احذف اجتماعات قديمة."; } };
+const store = a => { try { localStorage.setItem(KEY, JSON.stringify(a.slice(0, 100))); } catch (e) { $("msg").textContent = t("full"); } };
 let cur = { id: null, created: null };
 
-// install hint (iPhone Safari, not yet installed)
 const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 if (!standalone && /iPhone|iPad/.test(navigator.userAgent)) $("installHint").classList.remove("hidden");
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 try { const l = localStorage.getItem("mr_lang"); if (l) $("lang").value = l; } catch {}
 $("lang").onchange = () => { try { localStorage.setItem("mr_lang", $("lang").value); } catch {} };
 
-// ---------- save / history ----------
-function save() {
-  const text = $("text").value.trim(); if (!text) return;
-  if (!cur.id) { cur.id = "m" + Date.now().toString(36); cur.created = Date.now(); }
+function ensureId() { if (!cur.id) { cur.id = "m" + Date.now().toString(36); cur.created = Date.now(); } }
+function save(force) {
+  const text = $("text").value.trim(); if (!text && !force) return;
+  ensureId();
   const a = load().filter(x => x.id !== cur.id);
   a.unshift({ id: cur.id, created: cur.created, title: $("title").value.trim(), text });
   store(a); renderHist();
@@ -125,46 +215,47 @@ function save() {
 let saveT; const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(save, 800); };
 function renderHist() {
   const a = load(), h = $("hist");
-  if (!a.length) { h.innerHTML = '<p class="sub">ما فيه اجتماعات محفوظة بعد.</p>'; return; }
+  if (!a.length) { h.innerHTML = '<p class="sub"></p>'; h.firstChild.textContent = t("none"); return; }
   h.innerHTML = "";
   for (const m of a) {
     const d = document.createElement("div"); d.className = "hist-item";
-    const t = document.createElement("span"); t.textContent = m.title || (m.text.slice(0, 40) + "…");
-    const s = document.createElement("small"); s.textContent = new Date(m.created).toLocaleString("ar-SA-u-nu-latn", { dateStyle: "medium", timeStyle: "short" });
+    const tt = document.createElement("span"); tt.textContent = m.title || (m.text ? m.text.slice(0, 40) + "…" : t("photos")); tt.dir = "auto";
+    const s = document.createElement("small"); s.textContent = new Date(m.created).toLocaleString(t("locale"), { dateStyle: "medium", timeStyle: "short" });
     const del = document.createElement("button"); del.textContent = "🗑"; del.style.padding = "4px 10px";
-    del.onclick = ev => { ev.stopPropagation(); if (confirm("حذف هذا الاجتماع؟")) { store(load().filter(x => x.id !== m.id)); if (cur.id === m.id) newMeeting(); renderHist(); } };
+    del.onclick = ev => { ev.stopPropagation(); if (confirm(t("del"))) { store(load().filter(x => x.id !== m.id)); photosDb("readwrite", st => listFor(st, m.id, ps => ps.forEach(p => st.delete(p.id)))); if (cur.id === m.id) newMeeting(); renderHist(); } };
     const right = document.createElement("div"); right.className = "row"; right.append(s, del);
-    d.append(t, right);
-    d.onclick = () => { if (recording) return; cur = { id: m.id, created: m.created }; $("title").value = m.title || ""; $("text").value = m.text; window.scrollTo({ top: 0, behavior: "smooth" }); };
+    d.append(tt, right);
+    d.onclick = () => { if (recording) return; cur = { id: m.id, created: m.created }; $("title").value = m.title || ""; $("text").value = m.text; renderPhotos(); window.scrollTo({ top: 0, behavior: "smooth" }); };
     h.append(d);
   }
 }
-function newMeeting() { cur = { id: null, created: null }; $("title").value = ""; $("text").value = ""; $("live").textContent = ""; $("msg").textContent = ""; }
+function newMeeting() { cur = { id: null, created: null }; $("title").value = ""; $("text").value = ""; $("live").textContent = ""; $("msg").textContent = ""; renderPhotos(); }
 $("newBtn").onclick = () => { if (recording) stop(); newMeeting(); };
 $("text").addEventListener("input", saveSoon);
 $("title").addEventListener("input", saveSoon);
 
-// ---------- recording (speech recognition) ----------
+// ---------- recording ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null, recording = false, t0 = 0, tick = null, wake = null, base = "", finals = "", lastErr = "";
+let rec = null, recording = false, t0 = 0, tick = null, wake = null, base = "", finals = "", fallbackKey = null;
 const stamp = () => { const s = Math.floor((Date.now() - t0) / 1000); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
 
-function showFallback(why) {
-  $("fallback").innerHTML = "<b>" + why + "</b> البديل: اضغط داخل خانة «نص الاجتماع»، ثم زر المايك 🎤 في الكيبورد (الإملاء) واختر العربي من زر 🌐. لو وقف بعد سكوت طويل اضغطه مرة ثانية." +
-    (standalone ? " وإذا ما اشتغل التسجيل من الأيقونة، جرّب تفتح نفس الرابط من Safari مباشرة." : "");
-  $("fallback").classList.remove("hidden");
+function showFallback(key) {
+  fallbackKey = key;
+  const f = $("fallback"); f.innerHTML = "<b></b>"; f.firstChild.textContent = t(key);
+  f.append(t("fallback") + (standalone ? t("fallbackPwa") : ""));
+  f.classList.remove("hidden");
 }
-if (!SR) showFallback("التسجيل التلقائي غير مدعوم في هذا المتصفح.");
+if (!SR) fallbackKey = "noSR";
 
 function writeText(partial) {
   $("text").value = base + finals;
-  $("live").innerHTML = partial ? '<span class="partial">' + partial.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])) + "</span>" : "";
+  $("live").textContent = partial || "";
+  $("live").className = "status partial";
   $("text").scrollTop = $("text").scrollHeight;
 }
-
 function start() {
-  if (!SR) { showFallback("التسجيل التلقائي غير مدعوم هنا."); return; }
-  base = $("text").value.trim(); base = base ? base + "\n\n" : ""; finals = ""; lastErr = "";
+  if (!SR) { showFallback("noSR"); return; }
+  base = $("text").value.trim(); base = base ? base + "\n\n" : ""; finals = "";
   rec = new SR(); rec.lang = $("lang").value; rec.continuous = true; rec.interimResults = true;
   rec.onresult = ev => {
     let interim = "";
@@ -175,28 +266,23 @@ function start() {
     writeText(interim); saveSoon();
   };
   rec.onerror = ev => {
-    lastErr = ev.error;
-    if (ev.error === "not-allowed" || ev.error === "service-not-allowed") { setUI(false); showFallback("المايك أو خدمة التعرّف على الكلام مرفوضة."); $("status").textContent = "اسمح بالمايك والتعرّف على الكلام من الإعدادات ← Safari."; }
+    if (ev.error === "not-allowed" || ev.error === "service-not-allowed") { setUI(false); showFallback("denied"); $("status").textContent = t("allowMic"); }
   };
-  rec.onend = () => {
-    if (!recording) return;
-    // iPhone stops recognition every so often — restart quietly
-    setTimeout(() => { if (recording) { try { rec.start(); } catch {} } }, 150);
-  };
-  try { rec.start(); setUI(true); $("status").textContent = "جاري الاستماع…"; }
-  catch (e) { showFallback("ما قدر يبدأ التسجيل."); }
+  rec.onend = () => { if (recording) setTimeout(() => { if (recording) { try { rec.start(); } catch {} } }, 150); };
+  try { rec.start(); setUI(true); $("status").textContent = t("listening"); }
+  catch (e) { showFallback("cantStart"); }
 }
 function stop() {
   recording = false;
   try { rec && rec.stop(); } catch {}
   setUI(false); $("live").textContent = "";
-  $("status").textContent = finals ? "انتهى التسجيل وانحفظ. راجع النص ثم اضغط «لخّص في Claude»." : "";
+  $("status").textContent = finals ? t("done") : "";
   save();
 }
 function setUI(on) {
   recording = on;
   $("recBtn").classList.toggle("on", on);
-  $("recLbl").textContent = on ? "إيقاف التسجيل" : "ابدأ التسجيل";
+  $("recLbl").textContent = on ? t("stop") : t("start");
   $("starBtn").disabled = !on;
   clearInterval(tick);
   if (on) { t0 = Date.now(); tick = setInterval(() => $("timer").textContent = stamp(), 1000); lockOn(); }
@@ -207,35 +293,93 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && recording) { lockOn(); try { rec.start(); } catch {} }
 });
 $("recBtn").onclick = () => recording ? stop() : start();
-$("starBtn").onclick = () => { finals += "\n⭐ [نقطة مهمة " + stamp() + "] "; writeText(""); };
+$("starBtn").onclick = () => { finals += "\n⭐ [" + t("importantTag") + " " + stamp() + "] "; writeText(""); };
+
+// ---------- photos (IndexedDB) ----------
+let dbp = null;
+function openDb() {
+  if (!dbp) dbp = new Promise((res, rej) => { const r = indexedDB.open("mr_photos", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("photos", { keyPath: "id" }).createIndex("m", "meetingId");
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  return dbp;
+}
+function photosDb(mode, fn) { return openDb().then(db => new Promise((res, rej) => { const tx = db.transaction("photos", mode); const out = fn(tx.objectStore("photos")); tx.oncomplete = () => res(out); tx.onerror = () => rej(tx.error); })).catch(() => null); }
+function listFor(st, mid, cb) { const r = st.index("m").getAll(mid); r.onsuccess = () => cb(r.result.sort((a, b) => a.ts - b.ts)); }
+function getPhotos(mid) { return new Promise(res => { if (!mid) return res([]); photosDb("readonly", st => listFor(st, mid, res)).then(v => { if (v === null) res([]); }); }); }
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => { const max = 1600, k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      c.toBlob(b => b ? res(b) : rej(), "image/jpeg", 0.82); };
+    img.onerror = () => { URL.revokeObjectURL(url); res(file); };
+    img.src = url;
+  });
+}
+const thumbUrls = [];
+async function renderPhotos() {
+  thumbUrls.splice(0).forEach(u => URL.revokeObjectURL(u));
+  const ps = await getPhotos(cur.id), box = $("photos");
+  $("photoCard").classList.toggle("hidden", !ps.length);
+  box.innerHTML = "";
+  ps.forEach((p, i) => {
+    const d = document.createElement("div"); d.className = "ph";
+    const im = document.createElement("img"); const u = URL.createObjectURL(p.blob); thumbUrls.push(u); im.src = u; im.alt = "";
+    const lb = document.createElement("span"); lb.textContent = t("photoTag") + " " + (i + 1) + (p.stamp ? " · " + p.stamp : "");
+    const x = document.createElement("button"); x.textContent = "✕";
+    x.onclick = () => { if (confirm(t("delPhoto"))) photosDb("readwrite", st => st.delete(p.id)).then(renderPhotos); };
+    d.append(im, lb, x); box.append(d);
+  });
+}
+$("photoBtn").onclick = () => $("photoIn").click();
+$("photoIn").onchange = async () => {
+  const f = $("photoIn").files[0]; $("photoIn").value = ""; if (!f) return;
+  try {
+    ensureId(); save(true);
+    const blob = await shrink(f);
+    const n = (await getPhotos(cur.id)).length + 1;
+    const st = recording ? stamp() : "";
+    await photosDb("readwrite", s => s.put({ id: "p" + Date.now().toString(36), meetingId: cur.id, ts: Date.now(), stamp: st, blob }));
+    if (recording) { finals += "\n📷 [" + t("photoTag") + " " + n + " " + st + "] "; writeText(""); }
+    else { const v = $("text").value; $("text").value = v + (v ? "\n" : "") + "📷 [" + t("photoTag") + " " + n + "] "; }
+    save(true); renderPhotos();
+  } catch { $("msg").textContent = t("photoFail"); }
+};
+$("savePhotos").onclick = async () => {
+  const ps = await getPhotos(cur.id); if (!ps.length) return;
+  const files = ps.map((p, i) => new File([p.blob], "meeting-photo-" + (i + 1) + ".jpg", { type: "image/jpeg" }));
+  if (navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files }); } catch {} }
+  else $("msg").textContent = t("noShare");
+};
 
 // ---------- hand-off ----------
 function payload() {
   const title = $("title").value.trim();
-  return (title ? "عنوان الاجتماع: " + title + "\n\n" : "") + $("text").value.trim();
+  return (title ? t("titlePrefix") + title + "\n\n" : "") + $("text").value.trim();
 }
 async function copy(text) {
   try { await navigator.clipboard.writeText(text); return true; }
   catch { const ta = $("text"); ta.focus(); ta.select(); try { return document.execCommand("copy"); } catch { return false; } }
 }
-$("copyBtn").onclick = async () => { if (!$("text").value.trim()) return; $("msg").textContent = (await copy(payload())) ? "تم النسخ ✓" : "ما قدرت أنسخ، حدّد النص وانسخه يدوي."; };
+$("copyBtn").onclick = async () => { if (!$("text").value.trim()) return; $("msg").textContent = (await copy(payload())) ? t("copied") : t("copyFail"); };
 $("shareBtn").onclick = async () => {
   if (!$("text").value.trim()) return;
-  if (navigator.share) { try { await navigator.share({ title: $("title").value || "نص اجتماع", text: payload() }); } catch {} }
+  if (navigator.share) { try { await navigator.share({ title: $("title").value || t("shareTitle"), text: payload() }); } catch {} }
   else $("copyBtn").onclick();
 };
 $("sumBtn").onclick = async () => {
   if (recording) stop();
-  if (!$("text").value.trim()) { $("msg").textContent = "سجّل الاجتماع أول."; return; }
+  if (!$("text").value.trim()) { $("msg").textContent = t("recordFirst"); return; }
   save();
-  const p = copy(payload());            // start copy inside the tap
-  const w = window.open(SUMMARY_URL, "_blank"); // opens Claude app / Safari
+  const p = copy(payload());
+  const w = window.open(SUMMARY_URL, "_blank");
   const ok = await p;
-  $("msg").textContent = ok ? "انتسخ النص ✓ — الصقه في خانة «نص الاجتماع» في أداة التلخيص، واضغط «لخّص»." : "انسخ النص يدوي ثم الصقه في أداة التلخيص.";
+  $("msg").textContent = ok ? t("handoff") : t("handoffFail");
   if (!w) setTimeout(() => { location.href = SUMMARY_URL; }, 600);
 };
 
-renderHist();
+applyLang();
 })();
 </script>
 </body>
